@@ -9,57 +9,23 @@
 
 Диаграмма показывает целевое состояние, а не текущую реализацию. Базы данных обозначают логические границы владения, а не обязательно отдельные серверы СУБД. Catalog получает изменения метаданных и доступности через Kafka, поэтому его представление может временно отставать от источников; восстановление и сверка требуют отдельного проектирования. Оплата инициируется асинхронно и остается ожидающей до получения результата.
 
-# Задание 2
+# Задание 2. Прокси и Kafka
 
-### 1. Proxy
-Команда КиноБездны уже выделила сервис метаданных о фильмах movies и вам необходимо реализовать бесшовный переход с применением паттерна Strangler Fig в части реализации прокси-сервиса (API Gateway), с помощью которого можно будет постепенно переключать траффик, используя фиче-флаг.
+[Прокси](src/microservices/proxy/server.js) оставляет адреса API неизменными. `/api/events` обслуживает events; остальные домены, кроме movies, остаются в монолите. При `GRADUAL_MIGRATION=true` каждый запрос movies выбирает новый сервис с вероятностью `MOVIES_MIGRATION_PERCENT` процентов. При `false` весь трафик movies идет в новый сервис. Заголовок `X-CinemaAbyss-Upstream` показывает фактический маршрут.
 
+[Events](src/microservices/events/server.js) принимает `POST /api/events/{movie,user,payment}`. После подтверждения записи Kafka возвращает HTTP 201, событие, партицию и смещение. Consumer группы `cinemaabyss-events` читает топики `movie-events`, `user-events`, `payment-events` и пишет идентификатор обработанного события в лог.
 
-Реализуйте сервис на любом языке программирования в ./src/microservices/proxy.
-Конфигурация для запуска сервиса через docker-compose уже добавлена
-```yaml
-  proxy-service:
-    build:
-      context: ./src/microservices/proxy
-      dockerfile: Dockerfile
-    container_name: cinemaabyss-proxy-service
-    depends_on:
-      - monolith
-      - movies-service
-      - events-service
-    ports:
-      - "8000:8000"
-    environment:
-      PORT: 8000
-      MONOLITH_URL: http://monolith:8080
-      #монолит
-      MOVIES_SERVICE_URL: http://movies-service:8081 #сервис movies
-      EVENTS_SERVICE_URL: http://events-service:8082 
-      GRADUAL_MIGRATION: "true" # вкл/выкл простого фиче-флага
-      MOVIES_MIGRATION_PERCENT: "50" # процент миграции
-    networks:
-      - cinemaabyss-network
+```bash
+docker compose up -d --build
+(cd tests/postman && npm ci && npm run test:local -- --reporters cli,junit)
+for percent in 0 50 100; do
+  MOVIES_MIGRATION_PERCENT=$percent docker compose up -d --no-deps proxy-service
+  for i in $(seq 1 20); do curl -fsS -D - -o /dev/null http://localhost:8000/api/movies | grep -i x-cinemaabyss-upstream; done
+done
+docker compose logs events-service
 ```
 
-- После реализации запустите postman тесты - они все должны быть зеленые (кроме events).
-- Отправьте запросы к API Gateway:
-   ```bash
-   curl http://localhost:8000/api/movies
-   ```
-- Протестируйте постепенный переход, изменив переменную окружения MOVIES_MIGRATION_PERCENT в файле docker-compose.yml.
-
-
-### 2. Kafka
- Вам как архитектуру нужно также проверить гипотезу насколько просто реализовать применение Kafka в данной архитектуре.
-
-Для этого нужно сделать MVP сервис events, который будет при вызове API создавать и сам же читать сообщения в топике Kafka.
-
-    - Разработайте сервис на любом языке программирования с consumer'ами и producer'ами.
-    - Реализуйте простой API, при вызове которого будут создаваться события User/Payment/Movie и обрабатываться внутри сервиса с записью в лог
-    - Добавьте в docker-compose новый сервис, kafka там уже есть
-
-Необходимые тесты для проверки этого API вызываются при запуске npm run test:local из папки tests/postman 
-Приложите скриншот тестов и скриншот состояния топиков Kafka из UI http://localhost:8090 
+Локально проверена маршрутизация при 0%, 50%, 100% и при отключенном флаге на тестовых HTTP-бэкендах. Для сдачи требуется приложить фактический результат полного прогона Postman и скриншот Kafka UI (`http://localhost:8090`).
 
 # Задание 3
 
