@@ -4,8 +4,7 @@ global:
   domain: cinemaabyss.example.com
 
 # Image pull secrets
-imagePullSecrets:
-  dockerconfigjson: ewoJImF1dGhzIjogewoJCSJnaGNyLmlvIjogewoJCQkiYXV0aCI6
+imagePullSecrets: []
 # Database configuration
 database:
   host: postgres
@@ -33,8 +32,8 @@ database:
 monolith:
   enabled: true
   image:
-    repository: ghcr.io/db-exp/cinemaabysstest/monolith
-    tag: latest
+    repository: ghcr.io/bitwize-maybe/architecture-cinemaabyss/monolith
+    tag: cinema
     pullPolicy: Always
   replicas: 1
   resources:
@@ -53,8 +52,8 @@ monolith:
 proxyService:
   enabled: true
   image:
-    repository: ghcr.io/db-exp/cinemaabysstest/proxy-service
-    tag: latest
+    repository: ghcr.io/bitwize-maybe/architecture-cinemaabyss/proxy-service
+    tag: cinema
     pullPolicy: Always
   replicas: 1
   resources:
@@ -73,8 +72,8 @@ proxyService:
 moviesService:
   enabled: true
   image:
-    repository: ghcr.io/db-exp/cinemaabysstest/movies-service
-    tag: latest
+    repository: ghcr.io/bitwize-maybe/architecture-cinemaabyss/movies-service
+    tag: cinema
     pullPolicy: Always
   replicas: 1
   resources:
@@ -93,8 +92,8 @@ moviesService:
 eventsService:
   enabled: true
   image:
-    repository: ghcr.io/db-exp/cinemaabysstest/events-service
-    tag: latest
+    repository: ghcr.io/bitwize-maybe/architecture-cinemaabyss/events-service
+    tag: cinema
     pullPolicy: Always
   replicas: 1
   resources:
@@ -173,10 +172,6 @@ ingress:
           pathType: Prefix
           service: proxy-service
           port: 80
-        - path: /api/events
-          pathType: Prefix
-          service: events-service
-          port: 8082
 
 # Application configuration
 config:
