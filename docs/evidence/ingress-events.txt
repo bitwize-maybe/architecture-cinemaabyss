@@ -1,0 +1,15 @@
+Newman: ingress | 2026-12-07 UTC
+Requests: 22 | Assertions: 42 | Failures: 0
+
+POST /api/events/movie -> HTTP 201
+event.id=e9a895a1-c589-45d9-ba62-98758b783cae  partition=0  offset=0
+consumer: {"processed":"e9a895a1-c589-45d9-ba62-98758b783cae","type":"movie","topic":"movie-events","partition":0,"offset":"0"}
+
+POST /api/events/user -> HTTP 201
+event.id=eb706387-8391-40ca-87db-a250baf943e9  partition=0  offset=0
+consumer: {"processed":"eb706387-8391-40ca-87db-a250baf943e9","type":"user","topic":"user-events","partition":0,"offset":"0"}
+
+POST /api/events/payment -> HTTP 201
+event.id=60d9d696-1b6e-4cb6-881d-a1b0be71612e  partition=0  offset=0
+consumer: {"processed":"60d9d696-1b6e-4cb6-881d-a1b0be71612e","type":"payment","topic":"payment-events","partition":0,"offset":"0"}
+
