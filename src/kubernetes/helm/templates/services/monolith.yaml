@@ -54,8 +54,10 @@ spec:
           initialDelaySeconds: 15
           periodSeconds: 20
       restartPolicy: Always
+      {{- with .Values.imagePullSecrets }}
       imagePullSecrets:
-        - name: dockerconfigjson
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
 ---
 apiVersion: v1
 kind: Service

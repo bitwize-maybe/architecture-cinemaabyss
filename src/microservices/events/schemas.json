@@ -1,0 +1,93 @@
+{
+  "movie": {
+    "type": "object",
+    "required": [
+      "movie_id",
+      "title",
+      "action"
+    ],
+    "properties": {
+      "movie_id": {
+        "type": "integer"
+      },
+      "title": {
+        "type": "string"
+      },
+      "action": {
+        "type": "string"
+      },
+      "user_id": {
+        "type": "integer"
+      },
+      "rating": {
+        "type": "number"
+      },
+      "genres": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        }
+      },
+      "description": {
+        "type": "string"
+      }
+    }
+  },
+  "user": {
+    "type": "object",
+    "required": [
+      "user_id",
+      "action",
+      "timestamp"
+    ],
+    "properties": {
+      "user_id": {
+        "type": "integer"
+      },
+      "username": {
+        "type": "string"
+      },
+      "email": {
+        "type": "string"
+      },
+      "action": {
+        "type": "string"
+      },
+      "timestamp": {
+        "type": "string",
+        "format": "date-time"
+      }
+    }
+  },
+  "payment": {
+    "type": "object",
+    "required": [
+      "payment_id",
+      "user_id",
+      "amount",
+      "status",
+      "timestamp"
+    ],
+    "properties": {
+      "payment_id": {
+        "type": "integer"
+      },
+      "user_id": {
+        "type": "integer"
+      },
+      "amount": {
+        "type": "number"
+      },
+      "status": {
+        "type": "string"
+      },
+      "timestamp": {
+        "type": "string",
+        "format": "date-time"
+      },
+      "method_type": {
+        "type": "string"
+      }
+    }
+  }
+}

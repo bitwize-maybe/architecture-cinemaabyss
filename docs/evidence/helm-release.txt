@@ -1,0 +1,12 @@
+NAME       	NAMESPACE  	REVISION	UPDATED                                	STATUS  	CHART            	APP VERSION
+cinemaabyss	cinemaabyss	2       	2026-12-04 22:58:26.864257006 +0000 UTC	deployed	cinemaabyss-0.1.0	1.0.0      
+NAME                              READY   STATUS    RESTARTS        AGE
+events-service-6c9546fb45-brrks   1/1     Running   2 (2d13h ago)   2d13h
+kafka-0                           1/1     Running   0               2d13h
+monolith-58cc94b4c8-79s8m         1/1     Running   2 (2d13h ago)   2d13h
+movies-service-c8f5456ff-ltcz5    1/1     Running   2 (2d13h ago)   2d13h
+postgres-0                        1/1     Running   0               2d13h
+proxy-service-676988f946-4lhz9    1/1     Running   0               2d13h
+zookeeper-0                       1/1     Running   0               2d13h
+NAME                  CLASS   HOSTS                     ADDRESS        PORTS   AGE
+cinemaabyss-ingress   nginx   cinemaabyss.example.com   192.168.49.2   80      2d13h

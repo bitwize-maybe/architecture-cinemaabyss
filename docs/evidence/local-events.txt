@@ -1,0 +1,15 @@
+Newman: local | 2026-12-07 UTC
+Requests: 22 | Assertions: 42 | Failures: 0
+
+POST /api/events/movie -> HTTP 201
+event.id=a09c8f18-f279-43b3-914c-f2eb3e6956ac  partition=0  offset=1
+Kafka UI / cinemaabyss-events: movie-events committed offset 1 -> 2; lag=0
+
+POST /api/events/user -> HTTP 201
+event.id=f87b4f65-7b8d-4586-862b-80f9662e0053  partition=0  offset=1
+Kafka UI / cinemaabyss-events: user-events committed offset 1 -> 2; lag=0
+
+POST /api/events/payment -> HTTP 201
+event.id=bce6bce7-ebda-46ed-80bc-c01f751a4152  partition=0  offset=1
+Kafka UI / cinemaabyss-events: payment-events committed offset 1 -> 2; lag=0
+

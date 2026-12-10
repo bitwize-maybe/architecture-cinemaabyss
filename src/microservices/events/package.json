@@ -1,0 +1,1 @@
+{"name":"cinemaabyss-events","version":"1.0.0","private":true,"dependencies":{"ajv":"8.20.0","ajv-formats":"3.0.1","kafkajs":"2.2.4"}}

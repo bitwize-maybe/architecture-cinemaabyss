@@ -1,0 +1,100 @@
+@startuml
+!include https://raw.githubusercontent.com/plantuml-stdlib/C4-PlantUML/master/C4_Container.puml
+
+    title CinemaAbyss - To-Be Container Diagram
+
+    Person(viewer, "Зритель", "Ищет и смотрит фильмы")
+    System_Ext(content_provider, "Провайдеры контента", "Предоставляют доступность фильмов и видеопотоки")
+    System_Ext(payment_provider, "Платежная система", "Обрабатывает платежи")
+    System_Ext(recommender, "Рекомендательная система", "Формирует персональные рекомендации")
+
+    System_Boundary(cinema, "CinemaAbyss") {
+        Container(web_mobile, "Web / mobile client", "Клиентское приложение", "Поиск и просмотр фильмов")
+        Container(tv, "Smart TV client", "Клиентское приложение", "Поиск и просмотр фильмов на ТВ")
+        Container(gateway, "API Gateway", "API-шлюз", "Единая публичная точка входа и маршрутизация")
+        Container(tv_bff, "TV BFF", "Backend for Frontend", "Формирует ответы для ТВ-клиента")
+
+        Boundary(accounts_domain, "Домен: учетные записи") {
+            Container(accounts, "User Accounts", "Сервис", "Учетные записи и настройки")
+            ContainerDb(accounts_db, "Accounts DB", "База данных", "Учетные записи и настройки")
+        }
+        Boundary(activity_domain, "Домен: активность пользователей") {
+            Container(activity, "Activity", "Сервис", "Избранное, оценки и история просмотра")
+            ContainerDb(activity_db, "Activity DB", "База данных", "Избранное, оценки и история просмотра")
+        }
+        Boundary(catalog_domain, "Домен: каталог") {
+            Container(catalog, "Catalog", "Сервис", "Поиск и просмотр доступных фильмов")
+            ContainerDb(catalog_db, "Catalog DB", "База данных", "Доступность и поисковое представление каталога")
+        }
+        Boundary(metadata_domain, "Домен: метаданные фильмов") {
+            Container(metadata, "Movies Metadata", "Сервис", "Описательная информация обо всех фильмах")
+            ContainerDb(metadata_db, "Movies Metadata DB", "База данных", "Описания доступных и недоступных фильмов")
+        }
+        Boundary(subscriptions_domain, "Домен: подписки") {
+            Container(subscriptions, "Subscriptions", "Сервис", "Тарифы, подписки и право доступа")
+            ContainerDb(subscriptions_db, "Subscriptions DB", "База данных", "Тарифы, подписки и периоды доступа")
+        }
+        Boundary(payments_domain, "Домен: платежи") {
+            Container(payments, "Payments", "Сервис", "Инициирование платежей и учет результатов")
+            ContainerDb(payments_db, "Transactions DB", "База данных", "Платежи и их результаты")
+        }
+        Boundary(marketing_domain, "Домен: маркетинг") {
+            Container(marketing, "Marketing", "Сервис", "Акции и скидки")
+            ContainerDb(marketing_db, "Promotions DB", "База данных", "Акции и правила скидок")
+        }
+        Boundary(playback_domain, "Домен: просмотр") {
+            Container(playback, "Playback", "Сервис", "Проверка доступа и запуск просмотра")
+        }
+        Boundary(provider_domain, "Интеграция: провайдеры контента") {
+            Container(provider, "Streaming Provider Integration", "Интеграционный сервис", "Адаптация интерфейсов провайдеров контента")
+        }
+        Boundary(recommendation_domain, "Домен: рекомендации") {
+            Container(recommendation, "Recommendation Integration", "Интеграционный сервис", "Адаптация внешней рекомендательной системы")
+        }
+        Container(kafka, "Kafka", "Брокер событий", "Асинхронные команды и события")
+    }
+
+    Rel(viewer, web_mobile, "Использует")
+    Rel(viewer, tv, "Использует")
+    Rel(web_mobile, gateway, "Вызывает API", "HTTPS")
+    Rel(tv, gateway, "Вызывает API", "HTTPS")
+    Rel(gateway, tv_bff, "Маршрутизирует ТВ-запросы", "HTTP")
+    Rel(gateway, accounts, "Маршрутизирует запросы к учетным записям", "HTTP")
+    Rel(gateway, catalog, "Маршрутизирует запросы к каталогу", "HTTP")
+    Rel(gateway, activity, "Маршрутизирует запросы к активности", "HTTP")
+    Rel(gateway, subscriptions, "Маршрутизирует запросы к подпискам", "HTTP")
+    Rel(gateway, playback, "Маршрутизирует запросы на просмотр", "HTTP")
+    Rel(gateway, recommendation, "Маршрутизирует запросы рекомендаций", "HTTP")
+    Rel(tv_bff, catalog, "Получает доступные фильмы", "HTTP")
+    Rel(tv_bff, activity, "Получает избранное и историю просмотра", "HTTP")
+    Rel(tv_bff, recommendation, "Получает рекомендации", "HTTP")
+
+    Rel(subscriptions, marketing, "Проверяет применимость скидки", "HTTP")
+    Rel(playback, subscriptions, "Проверяет право просмотра", "HTTP")
+    Rel(playback, catalog, "Получает доступные источники фильма", "HTTP")
+    Rel(playback, provider, "Запрашивает источник для просмотра", "HTTP")
+    Rel(provider, content_provider, "Получает доступность и источники просмотра")
+    Rel(payments, payment_provider, "Инициирует платежи и получает результаты")
+    Rel(recommendation, recommender, "Передает сигналы и получает рекомендации")
+
+    Rel(metadata, kafka, "Публикует изменения метаданных", "События")
+    Rel(provider, kafka, "Публикует изменения доступности", "События")
+    Rel(kafka, catalog, "Передает изменения метаданных и доступности", "События")
+    Rel(playback, kafka, "Публикует прогресс просмотра", "События")
+    Rel(kafka, activity, "Передает прогресс просмотра", "События")
+    Rel(activity, kafka, "Публикует сигналы активности", "События")
+    Rel(kafka, recommendation, "Передает сигналы активности", "События")
+    Rel(subscriptions, kafka, "Отправляет запрос на списание", "Команда")
+    Rel(kafka, payments, "Передает запрос на списание", "Команда")
+    Rel(payments, kafka, "Публикует результат платежа", "Событие")
+    Rel(kafka, subscriptions, "Передает результат платежа", "Событие")
+
+    Rel(accounts, accounts_db, "Владеет данными")
+    Rel(activity, activity_db, "Владеет данными")
+    Rel(metadata, metadata_db, "Владеет данными")
+    Rel(catalog, catalog_db, "Владеет данными")
+    Rel(subscriptions, subscriptions_db, "Владеет данными")
+    Rel(payments, payments_db, "Владеет данными")
+    Rel(marketing, marketing_db, "Владеет данными")
+
+@enduml
